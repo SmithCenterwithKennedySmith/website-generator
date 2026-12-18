@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1020"><meta name="description" content="Turn your idea into a website. Generate, preview, and export a custom website with Website Generator.">
+  <title>Website Generator — Make your idea a website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Website Generator home"><span class="brand-mark">W</span><span>website<span class="brand-light">generator</span></span></a>
+      <div class="top-actions"><span class="status-pill"><i></i> AI WEBSITE STUDIO</span><a class="top-link" href="#how-it-works">How it works</a></div>
+    </header>
+    <main id="top">
+      <section class="hero-intro">
+        <div class="eyebrow"><span class="sparkle">✦</span> YOUR IDEA. BUILT INTO A WEBSITE.</div>
+        <h1>Make your next idea<br><span>the whole internet can see.</span></h1>
+        <p>Describe what you want. Get a custom website, make it yours, and export it when you're ready.</p>
+      </section>
+      <section class="builder-grid" aria-label="Website builder">
+        <aside class="control-panel">
+          <div class="panel-title"><div class="title-icon">✦</div><div><h2>Build your website</h2><p>Start with a description</p></div></div>
+          <div class="form-section">
+            <label for="prompt">What kind of website should we create?</label>
+            <textarea id="prompt" maxlength="3000" placeholder="Example: Create a premium website for a New Orleans coffee shop. Use warm colors, show the menu, tell the story behind the shop, and include location and contact sections."></textarea>
+            <div class="field-meta"><span>Be specific. Great details make great websites.</span><span id="char-count">0 / 3000</span></div>
+          </div>
+          <div class="form-section templates-section">
+            <div class="section-label">NEED A STARTING POINT?</div>
+            <div class="template-list">
+              <button class="template-chip" data-prompt="Create a modern, high-end sports broadcasting portfolio for an emerging play-by-play announcer. Include a bold hero, bio, featured broadcast clips, experience, skills, and a contact section. Use a confident sports-media visual style."><span>🏈</span> Sports portfolio</button>
+              <button class="template-chip" data-prompt="Create an elegant restaurant website for a neighborhood restaurant. Include a beautiful hero, story, menu highlights, hours, location, and reservation call to action. Use warm editorial photography placeholders and refined typography."><span>🍽️</span> Restaurant</button>
+              <button class="template-chip" data-prompt="Create a polished SaaS startup landing page with a clear value proposition, product features, how it works, pricing tiers, FAQ, and sign-up call to action. Use a crisp modern technology aesthetic."><span>✧</span> Startup</button>
+              <button class="template-chip" data-prompt="Create a creative personal portfolio for a designer. Include a strong introduction, selected projects, services, about section, testimonials as clearly marked placeholders, and contact details. Make it visually distinctive."><span>✳</span> Creative portfolio</button>
+              <button class="template-chip" data-prompt="Create a professional local business website for a home services company. Include services, why choose us, service area, process, FAQs, and a quote request call to action. Use a trustworthy clean design."><span>⌂</span> Local business</button>
+              <button class="template-chip" data-prompt="Create a stylish online store homepage for a small lifestyle brand. Include a hero, featured products with sample prices, category navigation, brand story, and newsletter section. Do not implement payment collection."><span>◇</span> Online store</button>
+            </div>
+          </div>
+          <button class="generate-btn" id="generate"><span>✦</span> Generate my website <span class="arrow">→</span></button>
+          <div class="notice" id="notice" role="status" aria-live="polite"><span class="notice-dot"></span><span>Ready when you are. Describe your idea to begin.</span></div>
+          <div class="panel-foot"><span class="shield">◇</span> Your work stays in this browser until you export it.</div>
+        </aside>
+        <section class="preview-panel">
+          <div class="preview-toolbar">
+            <div class="preview-heading"><span class="live-dot"></span><div><strong>Live preview</strong><small id="preview-subtitle">Your website will appear here</small></div></div>
+            <div class="preview-tools"><div class="device-switch" role="group" aria-label="Preview size"><button class="device active" id="desktop" aria-pressed="true">▰ <span>Desktop</span></button><button class="device" id="mobile" aria-pressed="false">▯ <span>Mobile</span></button></div><button class="icon-btn" id="open-preview" title="Open preview in a new tab" aria-label="Open preview">↗</button></div>
+          </div>
+          <div class="preview-stage" id="preview-stage">
+            <div class="empty-state" id="empty-state"><div class="empty-art"><div class="art-window"><div class="art-top"><i></i><i></i><i></i></div><div class="art-content"><div class="art-side"><b></b><b></b><b></b></div><div class="art-main"><div class="art-heading"></div><div class="art-line"></div><div class="art-line short"></div><div class="art-button"></div><div class="art-cards"><i></i><i></i><i></i></div></div></div></div><span class="art-spark s1">✦</span><span class="art-spark s2">✧</span></div><h3>Your website starts here.</h3><p>Once you generate, your custom design will show up in this space.</p><div class="empty-hint"><span>✦</span> Tip: mention your colors, audience, and must-have sections.</div></div>
+            <div class="frame-wrap hidden" id="frame-wrap"><iframe id="site-frame" title="Generated website preview" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div>
+          </div>
+          <div class="preview-footer"><span id="preview-status">Waiting for your first website</span><div class="export-actions"><button class="secondary-btn" id="copy-code" disabled>Copy HTML</button><button class="download-btn" id="download" disabled><span>↓</span> Export website</button></div></div>
+        </section>
+      </section>
+      <section class="how-section" id="how-it-works"><div class="section-label">SIMPLE BY DESIGN</div><h2>From idea to online in three steps.</h2><div class="steps"><article><span>01</span><h3>Describe it</h3><p>Tell us what you're building, who it's for, and what it should do.</p></article><article><span>02</span><h3>Make it yours</h3><p>Preview your website and refine the description until it feels right.</p></article><article><span>03</span><h3>Take it with you</h3><p>Export your finished HTML and publish it with a hosting provider.</p></article></div></section>
+    </main>
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">W</span><span>website<span class="brand-light">generator</span></span></a><span>Built for ideas that deserve a website.</span><span>© <span id="year"></span> Website Generator</span></footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
