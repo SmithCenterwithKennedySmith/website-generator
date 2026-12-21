@@ -192,7 +192,19 @@ async function generate() {
   generateButton.innerHTML = '<span class="spinner"></span> Building your website…';
 
   try {
-    const html = buildWebsite(prompt);
+const response = await fetch('/api/generate', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ prompt })
+});
+
+const data = await response.json();
+
+if (!response.ok) {
+  throw new Error(data.error || 'Website generation failed.');
+}
+
+const html = data.html;
     setPreview(html);
 
     try {
