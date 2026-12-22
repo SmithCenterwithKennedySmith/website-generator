@@ -9,6 +9,9 @@ const notice = $('notice');
 
 let currentHTML = '';
 let previewMode = 'desktop';
+const editHeading = $('edit-heading');
+const editDescription = $('edit-description');
+const applyEditsButton = $('apply-edits');
 
 $('year').textContent = new Date().getFullYear();
 
@@ -169,6 +172,9 @@ section{padding:55px 22px}
 
 function setPreview(html) {
   currentHTML = html;
+  const parsed = new DOMParser().parseFromString(html, 'text/html');
+editHeading.value = parsed.querySelector('h1')?.textContent.trim() || '';
+editDescription.value = parsed.querySelector('main p')?.textContent.trim() || parsed.querySelector('p')?.textContent.trim() || '';
   frame.srcdoc = html;
   emptyState.classList.add('hidden');
   frameWrap.classList.remove('hidden');
@@ -222,6 +228,33 @@ const html = data.html;
 }
 
 generateButton.addEventListener('click', generate);
+applyEditsButton.addEventListener('click', () => {
+  if (!currentHTML) {
+    setNotice('Generate a website first before editing.', 'error');
+    return;
+  }
+
+  const parsed = new DOMParser().parseFromString(currentHTML, 'text/html');
+  const heading = parsed.querySelector('h1');
+  const description = parsed.querySelector('main p') || parsed.querySelector('p');
+
+  if (heading && editHeading.value.trim()) {
+    heading.textContent = editHeading.value.trim();
+  }
+
+  if (description && editDescription.value.trim()) {
+    description.textContent = editDescription.value.trim();
+  }
+
+  const updatedHTML = '<!DOCTYPE html>\n' + parsed.documentElement.outerHTML;
+  setPreview(updatedHTML);
+
+  try {
+    localStorage.setItem('wg-last-html', updatedHTML);
+  } catch (_) {}
+
+  setNotice('Your changes have been applied!', 'success');
+});
 
 promptBox.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') generate();
