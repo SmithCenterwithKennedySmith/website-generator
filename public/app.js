@@ -1,40 +1,42 @@
-
 const $ = (id) => document.getElementById(id);
+
 const promptBox = $('prompt');
 const generateButton = $('generate');
 const frame = $('site-frame');
 const frameWrap = $('frame-wrap');
 const emptyState = $('empty-state');
 const notice = $('notice');
-
-let currentHTML = '';
-let previewMode = 'desktop';
 const editHeading = $('edit-heading');
 const editDescription = $('edit-description');
 const applyEditsButton = $('apply-edits');
 
+let currentHTML = '';
+let previewMode = 'desktop';
+
 $('year').textContent = new Date().getFullYear();
 
-promptBox.addEventListener('input', () => {
-  $('char-count').textContent = `${promptBox.value.length} / 3000`;
-});
-
-document.querySelectorAll('[data-prompt]').forEach(button => {
-  button.addEventListener('click', () => {
-    promptBox.value = button.dataset.prompt;
-    $('char-count').textContent = `${promptBox.value.length} / 3000`;
-    promptBox.focus();
-    setNotice('Template loaded. Add any details you want, then generate.', 'success');
-  });
-});
-
 function setNotice(message, kind = '') {
+  if (!notice) return;
+
   notice.className = `notice ${kind}`;
-  notice.lastElementChild.textContent = message;
+  const messageElement = notice.lastElementChild;
+
+  if (messageElement) {
+    messageElement.textContent = message;
+  } else {
+    notice.textContent = message;
+  }
+}
+
+function updateCharacterCount() {
+  const count = $('char-count');
+  if (count) {
+    count.textContent = `${promptBox.value.length} / 3000`;
+  }
 }
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
@@ -43,6 +45,10 @@ function escapeHTML(value) {
   })[char]);
 }
 
+/*
+ * Local template builder retained as a fallback option for future use.
+ * The Generate button continues to use the server's AI endpoint.
+ */
 function buildWebsite(prompt) {
   const text = prompt.toLowerCase();
 
@@ -55,7 +61,6 @@ function buildWebsite(prompt) {
     title = 'Sports Central';
     category = 'Your home for sports';
     accent = '#d9ad52';
-    dark = '#101a2c';
   } else if (text.includes('restaurant') || text.includes('food')) {
     title = 'The Neighborhood Table';
     category = 'Fresh food. Great experiences.';
@@ -85,7 +90,7 @@ function buildWebsite(prompt) {
   const safeTitle = escapeHTML(title);
   const safeCategory = escapeHTML(category);
 
-  return `<!DOCTYPE html>
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -115,74 +120,97 @@ section h2{font-size:34px;margin:0 0 18px}
 .contact p{color:#c5ccda;line-height:1.8}
 footer{background:#0b1020;color:#aab2c2;text-align:center;padding:25px}
 @media(max-width:600px){
-header{padding:20px}
-nav a{margin:0 10px 0 0}
-.hero{padding:75px 22px}
-section{padding:55px 22px}
+  header{padding:20px}
+  nav a{margin:0 10px 0 0}
+  .hero{padding:75px 22px}
+  section{padding:55px 22px}
 }
 </style>
 </head>
 <body>
 <header>
-<div class="logo">${safeTitle}</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#services">Services</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
-</nav>
+  <div class="logo">${safeTitle}</div>
+  <nav aria-label="Main navigation">
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
 </header>
 <main>
-<div class="hero" id="home">
-<div class="tag">${safeCategory}</div>
-<h1>Welcome to ${safeTitle}</h1>
-<p>Discover what makes us different. We're here to bring great ideas, excellent service, and memorable experiences together.</p>
-<a class="btn" href="#services">Explore More</a>
-</div>
-<section id="services">
-<h2>What We Offer</h2>
-<p class="intro">Everything you need, brought together in one place. Explore what we can do for you.</p>
-<div class="cards">
-<div class="card"><div class="symbol">✦</div><h3>Quality</h3><p>We focus on delivering excellent results and creating experiences that matter.</p></div>
-<div class="card"><div class="symbol">◆</div><h3>Innovation</h3><p>Fresh ideas and thoughtful solutions help us move forward.</p></div>
-<div class="card"><div class="symbol">★</div><h3>Experience</h3><p>Our goal is to make every interaction simple, enjoyable, and valuable.</p></div>
-</div>
-</section>
-<section class="about" id="about">
-<h2>About Us</h2>
-<p class="intro">We're passionate about what we do. Our mission is to create something meaningful for the people and communities we serve.</p>
-<div class="cards">
-<div class="card"><h3>Our Mission</h3><p>To deliver outstanding work and build lasting relationships.</p></div>
-<div class="card"><h3>Our Vision</h3><p>To keep growing, improving, and making a positive difference.</p></div>
-</div>
-</section>
-<section class="contact" id="contact">
-<h2>Let's Connect</h2>
-<p>Have a question or want to learn more? We'd love to hear from you.</p>
-<a class="btn" href="mailto:hello@example.com">Contact Us</a>
-</section>
+  <div class="hero" id="home">
+    <div class="tag">${safeCategory}</div>
+    <h1>Welcome to ${safeTitle}</h1>
+    <p>Discover what makes us different. We're here to bring great ideas, excellent service, and memorable experiences together.</p>
+    <a class="btn" href="#services">Explore More</a>
+  </div>
+  <section id="services">
+    <h2>What We Offer</h2>
+    <p class="intro">Everything you need, brought together in one place. Explore what we can do for you.</p>
+    <div class="cards">
+      <div class="card"><div class="symbol">✦</div><h3>Quality</h3><p>We focus on delivering excellent results and creating experiences that matter.</p></div>
+      <div class="card"><div class="symbol">◆</div><h3>Innovation</h3><p>Fresh ideas and thoughtful solutions help us move forward.</p></div>
+      <div class="card"><div class="symbol">★</div><h3>Experience</h3><p>Our goal is to make every interaction simple, enjoyable, and valuable.</p></div>
+    </div>
+  </section>
+  <section class="about" id="about">
+    <h2>About Us</h2>
+    <p class="intro">We're passionate about what we do. Our mission is to create something meaningful for the people and communities we serve.</p>
+    <div class="cards">
+      <div class="card"><h3>Our Mission</h3><p>To deliver outstanding work and build lasting relationships.</p></div>
+      <div class="card"><h3>Our Vision</h3><p>To keep growing, improving, and making a positive difference.</p></div>
+    </div>
+  </section>
+  <section class="contact" id="contact">
+    <h2>Let's Connect</h2>
+    <p>Have a question or want to learn more? We'd love to hear from you.</p>
+    <a class="btn" href="mailto:hello@example.com">Contact Us</a>
+  </section>
 </main>
 <footer>
-<p>© ${new Date().getFullYear()} ${safeTitle}. All rights reserved.</p>
-<p>Website created with Website Generator.</p>
+  <p>© ${new Date().getFullYear()} ${safeTitle}. All rights reserved.</p>
+  <p>Website created with Website Generator.</p>
 </footer>
 </body>
 </html>`;
 }
 
 function setPreview(html) {
+  if (typeof html !== 'string' || !html.trim()) {
+    throw new Error('The website response was empty.');
+  }
+
   currentHTML = html;
+
   const parsed = new DOMParser().parseFromString(html, 'text/html');
-editHeading.value = parsed.querySelector('h1')?.textContent.trim() || '';
-editDescription.value = parsed.querySelector('main p')?.textContent.trim() || parsed.querySelector('p')?.textContent.trim() || '';
+
+  if (editHeading) {
+    editHeading.value = parsed.querySelector('h1')?.textContent.trim() || '';
+  }
+
+  if (editDescription) {
+    editDescription.value =
+      parsed.querySelector('main p')?.textContent.trim() ||
+      parsed.querySelector('p')?.textContent.trim() ||
+      '';
+  }
+
   frame.srcdoc = html;
-  emptyState.classList.add('hidden');
-  frameWrap.classList.remove('hidden');
-  frameWrap.classList.toggle('mobile', previewMode === 'mobile');
-  $('preview-subtitle').textContent = 'Generated from your description';
-  $('preview-status').textContent = 'Your website is ready to preview';
-  $('download').disabled = false;
-  $('copy-code').disabled = false;
+  emptyState?.classList.add('hidden');
+  frameWrap?.classList.remove('hidden');
+  frameWrap?.classList.toggle('mobile', previewMode === 'mobile');
+
+  const subtitle = $('preview-subtitle');
+  const status = $('preview-status');
+
+  if (subtitle) subtitle.textContent = 'Generated from your description';
+  if (status) status.textContent = 'Your website is ready to preview';
+
+  const downloadButton = $('download');
+  const copyButton = $('copy-code');
+
+  if (downloadButton) downloadButton.disabled = false;
+  if (copyButton) copyButton.disabled = false;
 }
 
 async function generate() {
@@ -194,33 +222,50 @@ async function generate() {
     return;
   }
 
+  if (prompt.length > 3000) {
+    setNotice('Please keep your description under 3,000 characters.', 'error');
+    return;
+  }
+
   generateButton.disabled = true;
   generateButton.innerHTML = '<span class="spinner"></span> Building your website…';
+  setNotice('Creating your website. This may take a moment.');
 
   try {
-const response = await fetch('/api/generate', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ prompt })
-});
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
 
-const data = await response.json();
-
-if (!response.ok) {
-  throw new Error(data.error || 'Website generation failed.');
-}
-
-const html = data.html;
-    setPreview(html);
+    let data;
 
     try {
-      localStorage.setItem('wg-last-html', html);
+      data = await response.json();
+    } catch {
+      throw new Error('The server returned an unreadable response. Please try again.');
+    }
+
+    if (!response.ok) {
+      throw new Error(data?.error || `Website generation failed (${response.status}).`);
+    }
+
+    if (!data || typeof data.html !== 'string' || !data.html.trim()) {
+      throw new Error('The server did not return website HTML. Please try again.');
+    }
+
+    setPreview(data.html);
+
+    try {
+      localStorage.setItem('wg-last-html', data.html);
       localStorage.setItem('wg-last-prompt', prompt);
-    } catch (_) {}
+    } catch (_) {
+      // Preview still works if browser storage is unavailable.
+    }
 
     setNotice('Your website is ready! Preview it or export your HTML.', 'success');
   } catch (error) {
-    setNotice('Something went wrong: ' + error.message, 'error');
+    setNotice(`Something went wrong: ${error.message || 'Please try again.'}`, 'error');
   } finally {
     generateButton.disabled = false;
     generateButton.innerHTML = '<span>✦</span> Generate my website <span class="arrow">→</span>';
@@ -228,63 +273,94 @@ const html = data.html;
 }
 
 generateButton.addEventListener('click', generate);
-applyEditsButton.addEventListener('click', () => {
+
+applyEditsButton?.addEventListener('click', () => {
   if (!currentHTML) {
     setNotice('Generate a website first before editing.', 'error');
     return;
   }
 
-  const parsed = new DOMParser().parseFromString(currentHTML, 'text/html');
-  const heading = parsed.querySelector('h1');
-  const description = parsed.querySelector('main p') || parsed.querySelector('p');
-
-  if (heading && editHeading.value.trim()) {
-    heading.textContent = editHeading.value.trim();
-  }
-
-  if (description && editDescription.value.trim()) {
-    description.textContent = editDescription.value.trim();
-  }
-
-  const updatedHTML = '<!DOCTYPE html>\n' + parsed.documentElement.outerHTML;
-  setPreview(updatedHTML);
-
   try {
-    localStorage.setItem('wg-last-html', updatedHTML);
-  } catch (_) {}
+    const parsed = new DOMParser().parseFromString(currentHTML, 'text/html');
+    const heading = parsed.querySelector('h1');
+    const description =
+      parsed.querySelector('main p') ||
+      parsed.querySelector('p');
 
-  setNotice('Your changes have been applied!', 'success');
+    if (heading && editHeading?.value.trim()) {
+      heading.textContent = editHeading.value.trim();
+    }
+
+    if (description && editDescription?.value.trim()) {
+      description.textContent = editDescription.value.trim();
+    }
+
+    const updatedHTML = '<!doctype html>\n' + parsed.documentElement.outerHTML;
+
+    setPreview(updatedHTML);
+
+    try {
+      localStorage.setItem('wg-last-html', updatedHTML);
+    } catch (_) {
+      // Editing still works if browser storage is unavailable.
+    }
+
+    setNotice('Your changes have been applied!', 'success');
+  } catch (error) {
+    setNotice(`Could not apply those edits: ${error.message || 'Please try again.'}`, 'error');
+  }
 });
 
-promptBox.addEventListener('keydown', event => {
-  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') generate();
+promptBox.addEventListener('input', updateCharacterCount);
+
+document.querySelectorAll('[data-prompt]').forEach((button) => {
+  button.addEventListener('click', () => {
+    promptBox.value = button.dataset.prompt || '';
+    updateCharacterCount();
+    promptBox.focus();
+    setNotice('Template loaded. Add any details you want, then generate.', 'success');
+  });
+});
+
+promptBox.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    generate();
+  }
 });
 
 function setMode(mode) {
   previewMode = mode;
-  $('desktop').classList.toggle('active', mode === 'desktop');
-  $('mobile').classList.toggle('active', mode === 'mobile');
-  $('desktop').setAttribute('aria-pressed', String(mode === 'desktop'));
-  $('mobile').setAttribute('aria-pressed', String(mode === 'mobile'));
-  frameWrap.classList.toggle('mobile', mode === 'mobile');
+
+  $('desktop')?.classList.toggle('active', mode === 'desktop');
+  $('mobile')?.classList.toggle('active', mode === 'mobile');
+  $('desktop')?.setAttribute('aria-pressed', String(mode === 'desktop'));
+  $('mobile')?.setAttribute('aria-pressed', String(mode === 'mobile'));
+
+  frameWrap?.classList.toggle('mobile', mode === 'mobile');
 }
 
-$('desktop').addEventListener('click', () => setMode('desktop'));
-$('mobile').addEventListener('click', () => setMode('mobile'));
+$('desktop')?.addEventListener('click', () => setMode('desktop'));
+$('mobile')?.addEventListener('click', () => setMode('mobile'));
 
-$('download').addEventListener('click', () => {
+$('download')?.addEventListener('click', () => {
   if (!currentHTML) return;
+
   const blob = new Blob([currentHTML], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
+
   link.href = url;
   link.download = 'my-website.html';
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
-$('copy-code').addEventListener('click', async () => {
+$('copy-code')?.addEventListener('click', async () => {
   if (!currentHTML) return;
+
   try {
     await navigator.clipboard.writeText(currentHTML);
     setNotice('HTML copied to your clipboard.', 'success');
@@ -293,15 +369,23 @@ $('copy-code').addEventListener('click', async () => {
   }
 });
 
-$('open-preview').addEventListener('click', () => {
+$('open-preview')?.addEventListener('click', () => {
   if (!currentHTML) {
     setNotice('Generate a website first to open its preview.', 'error');
     return;
   }
-  const blob = new Blob([currentHTML], { type: 'text/html' });
+
+  const blob = new Blob([currentHTML], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  window.open(url, '_blank', 'noopener');
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  const previewWindow = window.open(url, '_blank');
+
+  if (!previewWindow) {
+    setNotice('Your browser blocked the new tab. Allow pop-ups and try again.', 'error');
+    URL.revokeObjectURL(url);
+    return;
+  }
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
 try {
@@ -310,10 +394,12 @@ try {
 
   if (savedHTML && savedPrompt) {
     promptBox.value = savedPrompt;
-    $('char-count').textContent = `${savedPrompt.length} / 3000`;
+    updateCharacterCount();
     setPreview(savedHTML);
     setNotice('Your last website was restored from this browser.', 'success');
+  } else {
+    updateCharacterCount();
   }
-} catch (_) {}
-
-
+} catch (_) {
+  updateCharacterCount();
+}
